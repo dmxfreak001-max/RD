@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MA70 Ausrückordnung</title>
+    <style>
+        /* Grundlayout für iPhone 14 */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 390px; /* iPhone 14 Breite */
+            height: 844px; /* iPhone 14 Höhe */
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.5em;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .autocomplete {
+            position: relative;
+            width: 100%;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1em;
+            border: 1px solid #ccc;
+            border-radius: 12px;
+            box-sizing: border-box;
+        }
+
+        .autocomplete-items {
+            position: absolute;
+            border: 1px solid #ccc;
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            z-index: 99;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+        }
+
+        .autocomplete-items div {
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .autocomplete-items div:hover {
+            background-color: #e9e9e9;
+        }
+
+        .output {
+            margin-top: 30px;
+            padding: 15px;
+            border-radius: 12px;
+            background: #f5f5f5;
+            min-height: 50px;
+            font-size: 1.1em;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <h1>Notfall App</h1>
+        <div class="autocomplete">
+            <input id="numberInput" type="text" placeholder="Gib eine Zahl ein (1-33,37,42)">
+        </div>
+        <div class="output" id="output"></div>
+    </div>
+
+    <script>
+        const data = {
+            1: "Bauchschmerzen",
+            2: "Allergie/Kontakt mit giftigen Tieren",
+            3: "Tierbiss / Tierangriff",
+            4: "Verbrechen",
+            5: "Rückenschmerzen",
+            6: "Atembeschwerden",
+            7: "Verbrennungen",
+            8: "Kohlenmonoxid",
+            9: "Kreislaufstillstand",
+            10: "Brustschmerzen",
+            11: "Ersticken",
+            12: "Krampfanfall",
+            13: "Blutzuckerentgleisung",
+            14: "Ertrinken",
+            15: "Stromunfall",
+            16: "Augenprobleme",
+            17: "Sturz",
+            18: "Kopfschmerzen",
+            19: "Herzschmerzen",
+            20: "Hitze- Kälte",
+            21: "Blutung",
+            22: "Unzugänglich / Verschüttete Person",
+            23: "Überdosis",
+            24: "Schwangerschaft",
+            25: "Psychiatrie",
+            26: "Kranke Person",
+            27: "Stich-, Schuss-, Pfählung",
+            28: "Schlaganfall",
+            29: "Verkehrsunfall",
+            30: "Verletzungen",
+            31: "Bewusstlosigkeit",
+            32: "Unklares Geschehen",
+            33: "Anforderung von Rettungsmitteln",
+            37: "Untersuchung / Transport",
+            42: "Nachforderung"
+        };
+
+        const input = document.getElementById("numberInput");
+        const output = document.getElementById("output");
+
+        input.addEventListener("input", function() {
+            closeAllLists();
+            const val = this.value;
+            if (!val) return false;
+
+            const list = document.createElement("div");
+            list.setAttribute("class", "autocomplete-items");
+            this.parentNode.appendChild(list);
+
+            for (let key in data) {
+                if (key.startsWith(val)) {
+                    const item = document.createElement("div");
+                    item.innerHTML = "<strong>" + key + "</strong> - " + data[key];
+                    item.addEventListener("click", function() {
+                        input.value = key;
+                        output.textContent = data[key];
+                        closeAllLists();
+                    });
+                    list.appendChild(item);
+                }
+            }
+        });
+
+        function closeAllLists(elmnt) {
+            const items = document.getElementsByClassName("autocomplete-items");
+            for (let i = 0; i < items.length; i++) {
+                if (elmnt != items[i] && elmnt != input) {
+                    items[i].parentNode.removeChild(items[i]);
+                }
+            }
+        }
+
+        document.addEventListener("click", function (e) {
+            closeAllLists(e.target);
+        });
+
+        input.addEventListener("change", function() {
+            const val = input.value;
+            if (data[val]) {
+                output.textContent = data[val];
+            } else {
+                output.textContent = "Keine gültige Zahl";
+            }
+        });
+    </script>
+</body>
+</html>
